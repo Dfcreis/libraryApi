@@ -2,9 +2,13 @@ package io.github.dfcreis.springDataJpa.controller;
 
 import io.github.dfcreis.springDataJpa.controller.dto.AutorDTO;
 import io.github.dfcreis.springDataJpa.controller.dto.AutorDtoResponta;
+import io.github.dfcreis.springDataJpa.controller.dto.ErroResposta;
+import io.github.dfcreis.springDataJpa.exeptions.OperacaoNaoPremitidaException;
+import io.github.dfcreis.springDataJpa.exeptions.RegistroDuplicadoException;
 import io.github.dfcreis.springDataJpa.model.Autor;
 import io.github.dfcreis.springDataJpa.service.AutorServices;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -12,7 +16,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collector;
+
 import java.util.stream.Collectors;
 
 @RestController
@@ -27,23 +31,31 @@ public class AutorController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> salvar(@RequestBody AutorDTO autor) {
+    public ResponseEntity<Object> salvar(@RequestBody AutorDTO autor) {
 
-        var autorEntidade = autor.mapearParaAutor();
-        services.salvar(autorEntidade);
+        try {
+            Autor autorEntidade = autor.mapearParaAutor();
+            services.salvar(autorEntidade);
 
-        URI location =  ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(autorEntidade.getId())
-                .toUri();
+            URI location = ServletUriComponentsBuilder
+                    .fromCurrentRequest()
+                    .path("/{id}")
+                    .buildAndExpand(autorEntidade.getId())
+                    .toUri();
 
-        return ResponseEntity.created(location).build();
+            return ResponseEntity.created(location).build();
+        }
+        catch (RegistroDuplicadoException e) {
+            ErroResposta conflito = ErroResposta.conflito(e.getMessage());
+            return ResponseEntity.status(conflito.status()).body(conflito);
+        }
     }
 
     @GetMapping("{id}")
     public ResponseEntity<AutorDtoResponta> obterDetalhes(@PathVariable("id") String id) {
-        var idAutor = UUID.fromString(id);
+
+        UUID idAutor = UUID.fromString(id);
+
         Optional<Autor> autorOptional = services.obterPorId(idAutor);
 
         if (autorOptional.isPresent()) {
@@ -63,8 +75,8 @@ public class AutorController {
     }
 
     @DeleteMapping("{id}")
-    public ResponseEntity<Void> deletarPorId (@PathVariable String id) {
-
+    public ResponseEntity<Object> deletarPorId (@PathVariable String id) {
+    try {
         UUID idAutor = UUID.fromString(id);
         Optional<Autor> autorOptional = services.obterPorId(idAutor);
 
@@ -72,10 +84,17 @@ public class AutorController {
             return ResponseEntity.notFound().build();
         }
 
-        services.deletarPorId(autorOptional.get());
+        services.deletar(autorOptional.get());
 
         return ResponseEntity.noContent().build();
     }
+    catch (OperacaoNaoPremitidaException e) {
+        ErroResposta errorResposta = ErroResposta.respostaPadrao(e.getMessage());
+        return ResponseEntity.status(errorResposta.status()).body(errorResposta);
+    }
+
+    }
+
 
     @GetMapping
     public ResponseEntity<List<AutorDtoResponta>> pesquisar (@RequestParam(value = "nome",required = false) String nome,

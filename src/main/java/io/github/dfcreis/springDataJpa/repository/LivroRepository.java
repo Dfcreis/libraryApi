@@ -81,6 +81,5 @@ public interface LivroRepository extends JpaRepository<Livro, UUID> {
                         @Param("id") UUID id);
 
 
-
-
+    boolean existsByAutor(Autor autor);
 }
