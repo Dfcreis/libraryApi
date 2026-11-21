@@ -9,8 +9,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/autores")
@@ -72,6 +75,41 @@ public class AutorController {
         services.deletarPorId(autorOptional.get());
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping
+    public ResponseEntity<List<AutorDtoResponta>> pesquisar (@RequestParam(value = "nome",required = false) String nome,
+                                                             @RequestParam(value = "nacionalidade", required = false) String nacionalidade){
+
+     List<Autor> result = services.pesquisa(nome, nacionalidade);
+     List<AutorDtoResponta> list = result.stream().map(autor -> new AutorDtoResponta(autor.getId(),
+             autor.getNome(),
+             autor.getDataNascimento(),
+             autor.getNacionalidade()))
+             .collect(Collectors.toList());
+
+     return ResponseEntity.ok(list);
+    }
+
+    @PutMapping("{id}")
+    public ResponseEntity<Void> atualizar(@PathVariable("id") String id,@RequestBody AutorDTO autorDto) {
+
+        UUID idAutor = UUID.fromString(id);
+        Optional<Autor> autorOptional = services.obterPorId(idAutor);
+
+        if (autorOptional.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Autor autor = autorOptional.get();
+        autor.setNome(autorDto.nome());
+        autor.setNacionalidade(autorDto.nacionalidade());
+        autor.setDataNascimento(autorDto.dataNascimento());
+
+        services.atualizar(autor);
+
+        return ResponseEntity.noContent().build();
+
     }
 
 
