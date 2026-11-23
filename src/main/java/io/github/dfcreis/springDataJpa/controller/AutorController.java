@@ -7,6 +7,7 @@ import io.github.dfcreis.springDataJpa.exeptions.OperacaoNaoPremitidaException;
 import io.github.dfcreis.springDataJpa.exeptions.RegistroDuplicadoException;
 import io.github.dfcreis.springDataJpa.model.Autor;
 import io.github.dfcreis.springDataJpa.service.AutorServices;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
@@ -31,7 +32,7 @@ public class AutorController {
     }
 
     @PostMapping
-    public ResponseEntity<Object> salvar(@RequestBody AutorDTO autor) {
+    public ResponseEntity<Object> salvar(@RequestBody @Valid AutorDTO autor) {
 
         try {
             Autor autorEntidade = autor.mapearParaAutor();
@@ -100,7 +101,7 @@ public class AutorController {
     public ResponseEntity<List<AutorDtoResponta>> pesquisar (@RequestParam(value = "nome",required = false) String nome,
                                                              @RequestParam(value = "nacionalidade", required = false) String nacionalidade){
 
-     List<Autor> result = services.pesquisa(nome, nacionalidade);
+     List<Autor> result = services.pesquisaByExample(nome, nacionalidade);
      List<AutorDtoResponta> list = result.stream().map(autor -> new AutorDtoResponta(autor.getId(),
              autor.getNome(),
              autor.getDataNascimento(),
@@ -111,7 +112,7 @@ public class AutorController {
     }
 
     @PutMapping("{id}")
-    public ResponseEntity<Void> atualizar(@PathVariable("id") String id,@RequestBody AutorDTO autorDto) {
+    public ResponseEntity<Void> atualizar(@PathVariable("id") @Valid String id,@RequestBody AutorDTO autorDto) {
 
         UUID idAutor = UUID.fromString(id);
         Optional<Autor> autorOptional = services.obterPorId(idAutor);

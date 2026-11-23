@@ -5,6 +5,9 @@ import io.github.dfcreis.springDataJpa.model.Autor;
 import io.github.dfcreis.springDataJpa.repository.AutorRepository;
 import io.github.dfcreis.springDataJpa.repository.LivroRepository;
 import io.github.dfcreis.springDataJpa.validator.AutorValidator;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.stereotype.Service;
 
 import javax.xml.validation.Validator;
@@ -13,17 +16,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class AutorServices {
 
     private final AutorRepository repository;
     private final AutorValidator validator;
     private final LivroRepository livroRepository;
 
-    public AutorServices(AutorRepository repository, AutorValidator validator, LivroRepository livroRepository) {
-        this.repository = repository;
-        this.validator = validator;
-        this.livroRepository = livroRepository;
-    }
 
     public Autor salvar(Autor autor){
         validator.validar(autor);
@@ -68,6 +67,25 @@ public class AutorServices {
 
 
     }
+
+    public List<Autor> pesquisaByExample(String nome, String nacionalidade) {
+
+        Autor autor = new Autor();
+        autor.setNome(nome);
+        autor.setNacionalidade(nacionalidade);
+
+        ExampleMatcher matcher = ExampleMatcher
+                .matching()
+                .withIgnoreNullValues()
+                .withIgnoreCase()
+                .withStringMatcher(ExampleMatcher.StringMatcher.CONTAINING);
+
+
+        Example<Autor> autorExample = Example.of(autor, matcher);
+
+        return repository.findAll(autorExample);
+    }
+
 
     public boolean possuiLivro(Autor autor) {
         return livroRepository.existsByAutor(autor);

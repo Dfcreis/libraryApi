@@ -3,18 +3,17 @@ package io.github.dfcreis.springDataJpa.validator;
 import io.github.dfcreis.springDataJpa.exeptions.RegistroDuplicadoException;
 import io.github.dfcreis.springDataJpa.model.Autor;
 import io.github.dfcreis.springDataJpa.repository.AutorRepository;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
 @Component
+@AllArgsConstructor
 public class AutorValidator {
 
     private AutorRepository repository;
 
-    public AutorValidator(AutorRepository repository) {
-        this.repository = repository;
-    }
 
     public void validar(Autor autor) {
         if (existeAutorCadastrado(autor)) {
@@ -33,7 +32,7 @@ public class AutorValidator {
             return encontrado.isPresent();
         }
 
-        return autor.getId().equals(encontrado.get().getId()) && encontrado.isPresent();
+        return !autor.getId().equals(encontrado.get().getId()) && encontrado.isPresent();
     }
 
 }
