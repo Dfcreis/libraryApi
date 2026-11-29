@@ -1,6 +1,6 @@
 package io.github.dfcreis.springDataJpa.controller.dto;
 
-import io.github.dfcreis.springDataJpa.model.Autor;
+
 import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;

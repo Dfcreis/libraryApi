@@ -31,6 +31,9 @@ public class Livro {
     @Column(name= "titulo", length = 150, nullable = false)
     private String titulo;
 
+    @Column(name = "data_publicacao", nullable = false)
+    private LocalDate dataPublicacao;
+
     @CreatedDate
     @Column(name = "data_cadastro")
     private LocalDateTime dataCadastro;

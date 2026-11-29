@@ -19,7 +19,7 @@ public record CadastroLivroDTO(
         @NotNull(message = "Campo obrigatorio! ")
         @Past(message = "Nao pode ser uam data futura")
         LocalDate dataPublicacao,
-        GeneroLivro generoLivro,
+        GeneroLivro genero,
         BigDecimal preco,
         @NotNull(message = "Campo obrigatorio! ")
         UUID idAutor
