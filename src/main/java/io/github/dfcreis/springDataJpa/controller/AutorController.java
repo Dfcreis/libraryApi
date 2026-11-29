@@ -1,15 +1,15 @@
 package io.github.dfcreis.springDataJpa.controller;
 
 import io.github.dfcreis.springDataJpa.controller.dto.AutorDTO;
-import io.github.dfcreis.springDataJpa.controller.dto.AutorDtoResponta;
 import io.github.dfcreis.springDataJpa.controller.dto.ErroResposta;
+import io.github.dfcreis.springDataJpa.controller.mappers.AutorMapper;
 import io.github.dfcreis.springDataJpa.exeptions.OperacaoNaoPremitidaException;
 import io.github.dfcreis.springDataJpa.exeptions.RegistroDuplicadoException;
 import io.github.dfcreis.springDataJpa.model.Autor;
 import io.github.dfcreis.springDataJpa.service.AutorServices;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -23,25 +23,25 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/autores")
 //http://localhost:8080/autores
+@RequiredArgsConstructor
 public class AutorController {
 
     private final AutorServices services;
+    private final AutorMapper mapper;
 
-    public AutorController(AutorServices services) {
-        this.services = services;
-    }
+
 
     @PostMapping
-    public ResponseEntity<Object> salvar(@RequestBody @Valid AutorDTO autor) {
+    public ResponseEntity<Object> salvar(@RequestBody @Valid AutorDTO dto) {
 
         try {
-            Autor autorEntidade = autor.mapearParaAutor();
-            services.salvar(autorEntidade);
+            Autor autor = mapper.toEntity(dto);
+            services.salvar(autor);
 
             URI location = ServletUriComponentsBuilder
                     .fromCurrentRequest()
                     .path("/{id}")
-                    .buildAndExpand(autorEntidade.getId())
+                    .buildAndExpand(autor.getId())
                     .toUri();
 
             return ResponseEntity.created(location).build();
@@ -53,25 +53,15 @@ public class AutorController {
     }
 
     @GetMapping("{id}")
-    public ResponseEntity<AutorDtoResponta> obterDetalhes(@PathVariable("id") String id) {
+    public ResponseEntity<AutorDTO> obterDetalhes(@PathVariable("id") String id) {
 
         UUID idAutor = UUID.fromString(id);
 
-        Optional<Autor> autorOptional = services.obterPorId(idAutor);
-
-        if (autorOptional.isPresent()) {
-
-            Autor autor = autorOptional.get();
-
-            AutorDtoResponta dto = new AutorDtoResponta(autor.getId(),
-                    autor.getNome(),
-                    autor.getDataNascimento(),
-                    autor.getNacionalidade());
-
+        return services.obterPorId(idAutor).map(autor -> {
+            AutorDTO dto = mapper.toDTO(autor);
             return ResponseEntity.ok(dto);
-        }
+        }).orElseGet( () -> ResponseEntity.notFound().build());
 
-        return ResponseEntity.notFound().build();
 
     }
 
@@ -98,14 +88,12 @@ public class AutorController {
 
 
     @GetMapping
-    public ResponseEntity<List<AutorDtoResponta>> pesquisar (@RequestParam(value = "nome",required = false) String nome,
+    public ResponseEntity<List<AutorDTO>> pesquisar (@RequestParam(value = "nome",required = false) String nome,
                                                              @RequestParam(value = "nacionalidade", required = false) String nacionalidade){
 
      List<Autor> result = services.pesquisaByExample(nome, nacionalidade);
-     List<AutorDtoResponta> list = result.stream().map(autor -> new AutorDtoResponta(autor.getId(),
-             autor.getNome(),
-             autor.getDataNascimento(),
-             autor.getNacionalidade()))
+     List<AutorDTO> list = result.stream()
+             .map(mapper::toDTO)
              .collect(Collectors.toList());
 
      return ResponseEntity.ok(list);
