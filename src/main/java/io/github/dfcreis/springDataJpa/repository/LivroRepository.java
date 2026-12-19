@@ -3,22 +3,26 @@ package io.github.dfcreis.springDataJpa.repository;
 import io.github.dfcreis.springDataJpa.model.Autor;
 import io.github.dfcreis.springDataJpa.model.GeneroLivro;
 import io.github.dfcreis.springDataJpa.model.Livro;
+import org.hibernate.query.Page;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.awt.print.Pageable;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-/**
- * @see LivroRepositoryTest
- */
 
-public interface LivroRepository extends JpaRepository<Livro, UUID> {
+
+public interface LivroRepository extends JpaRepository<Livro, UUID>, JpaSpecificationExecutor<Livro> {
     // Query method
+
+
 
     //SELECT * FROM livros WHERE autor = 'autor'
     List<Livro> findByAutor(Autor autor);
@@ -27,7 +31,7 @@ public interface LivroRepository extends JpaRepository<Livro, UUID> {
     List<Livro> findByTitulo(String titulo);
 
     //SELECT * FROM livros WHERE isbn = 'isbn'
-    List<Livro> findByIsbn(String isbn);
+    Optional<Livro> findByIsbn(String isbn);
 
     //SELECT * FROM livros WHERE titulo = 'titulo' AND preco = preco
     List<Livro> findByTituloAndPreco(String titulo, BigDecimal preco);
@@ -82,4 +86,7 @@ public interface LivroRepository extends JpaRepository<Livro, UUID> {
 
 
     boolean existsByAutor(Autor autor);
+
+
+
 }

@@ -2,6 +2,7 @@ package io.github.dfcreis.springDataJpa.controller.common;
 
 import io.github.dfcreis.springDataJpa.controller.dto.ErroCampo;
 import io.github.dfcreis.springDataJpa.controller.dto.ErroResposta;
+import io.github.dfcreis.springDataJpa.exeptions.CampoInvalidoExeption;
 import io.github.dfcreis.springDataJpa.exeptions.OperacaoNaoPremitidaException;
 import io.github.dfcreis.springDataJpa.exeptions.RegistroDuplicadoException;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,15 @@ public class GlobalExeptionHandler {
         return new ErroResposta(HttpStatus.
                 UNPROCESSABLE_ENTITY.value()
                 , "Erro de validacao", listaErro);
+    }
+
+    @ExceptionHandler(CampoInvalidoExeption.class)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+    public ErroResposta handleCampoInvalidoExetion(CampoInvalidoExeption e) {
+
+        return new ErroResposta(HttpStatus.UNPROCESSABLE_ENTITY.value(),
+                "Erro de validacao",
+               List.of(new ErroCampo(e.getCampo(), e.getMessage()) ) );
     }
 
     @ExceptionHandler(RegistroDuplicadoException.class)
